@@ -3,6 +3,7 @@
  */
 import { LitElement, html, css } from 'lit';
 import { msg, str, updateWhenLocaleChanges } from '@lit/localize';
+import { parseQuantity, formatQuantity } from '../services/quantity.js';
 
 const MEAL_TYPES = ['breakfast', 'lunch', 'dinner', 'snack'];
 
@@ -181,9 +182,9 @@ class RmMealPlanner extends LitElement {
   _scaleForEntry(amount, recipe, entry) {
     const base = parseFloat(recipe?.servings);
     const planned = parseFloat(entry?.servings);
-    if (!amount || isNaN(parseFloat(amount)) || !(base > 0) || !(planned > 0) || base === planned) return amount;
-    const scaled = parseFloat(amount) * planned / base;
-    return Number.isInteger(scaled) ? String(scaled) : scaled.toFixed(1).replace(/\.0$/, '');
+    const q = parseQuantity(amount);
+    if (!amount || isNaN(q) || !(base > 0) || !(planned > 0) || base === planned) return amount;
+    return formatQuantity(q * planned / base);
   }
 
   /**
